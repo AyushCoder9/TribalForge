@@ -1,0 +1,91 @@
+name: Eval Gate
+
+on:
+  pull_request:
+    paths:
+      - "apps/api/**"
+      - "packages/**"
+      - "data/golden/**"
+      - "scripts/**"
+      - ".github/workflows/eval-gate.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: tribal
+          POSTGRES_PASSWORD: tribal
+          POSTGRES_DB: tribalforge
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tribal -d tribalforge"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+asyncpg://tribal:tribal@localhost:5432/tribalforge
+      REDIS_URL: redis://localhost:6379/0
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - run: uv python install 3.12
+      - run: uv sync --all-packages --all-extras
+
+      - name: DB init extensions
+        run: |
+          PGPASSWORD=tribal psql -h localhost -U tribal -d tribalforge \
+            -c "CREATE EXTENSION IF NOT EXISTS vector;" \
+            -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;" \
+            -c "CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\";"
+
+      - name: Migrate
+        run: uv run alembic -c apps/api/alembic.ini upgrade head
+
+      - name: Restore baseline metrics (if any)
+        run: |
+          if [[ -f data/eval_runs/baseline.json ]]; then
+            echo "baseline_path=data/eval_runs/baseline.json" >> "$GITHUB_ENV"
+          fi
+
+      - name: Boot API
+        run: |
+          uv run uvicorn apps.api.main:app --host 0.0.0.0 --port 8000 &
+          for i in {1..30}; do
+            curl -fsS http://localhost:8000/healthz && break || sleep 2;
+          done
+
+      - name: Run evals
+        run: |
+          uv run python -m evalkit.cli run \
+            --suite golden \
+            --api http://localhost:8000 \
+            --golden data/golden/eval_set_v1.jsonl \
+            --gates ${{ env.baseline_path && format('--baseline {0}', env.baseline_path) || '' }} \
+            --git-sha "${{ github.sha }}"
+
+      - name: Upload run artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-run-${{ github.run_id }}
+          path: data/eval_runs/latest.json
