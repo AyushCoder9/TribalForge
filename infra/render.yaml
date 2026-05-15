@@ -1,0 +1,40 @@
+# Render blueprint (https://render.com/docs/blueprint-spec)
+# Use only if NOT using HF Spaces. Render free tier (512 MB RAM) will NOT hold BGE-M3.
+# Recommended: paid Starter ($7/mo, 512 MB → upgrade as needed) or paid Pro for production.
+
+services:
+  - type: web
+    name: tribalforge-api
+    runtime: docker
+    repo: https://github.com/<user>/<repo>
+    dockerfilePath: ./infra/Dockerfile.api
+    plan: starter
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: LOG_LEVEL
+        value: INFO
+      - key: API_PORT
+        value: 8000
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: FF_ENABLE_RERANK
+        value: "false"
+      - key: LLM_REASONER_BACKEND
+        value: groq
+      - key: LLM_REASONER_MODEL
+        value: llama-3.3-70b-versatile
+      - key: LLM_FAST_BACKEND
+        value: groq
+      - key: LLM_FAST_MODEL
+        value: llama-3.1-8b-instant
