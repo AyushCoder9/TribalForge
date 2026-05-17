@@ -1,0 +1,122 @@
+{
+  "run_id": "e48cbb83-1eed-4a06-a937-21c0a62cc47a",
+  "suite": "smoke",
+  "started_at": "2026-05-21T03:19:23.424797",
+  "finished_at": "2026-05-21T03:21:05.424988",
+  "git_sha": null,
+  "model_reasoner": "claude-sonnet-4-6",
+  "model_fast": "claude-haiku-4-5-20251001",
+  "metrics": {
+    "retrieval_recall_at_5": 1.0,
+    "citation_precision": 0.8888888888888888,
+    "diagnosis_accuracy": 0.5466666666666667,
+    "hallucination_rate": 1.0,
+    "p50_latency_ms": 25605.0,
+    "p95_latency_ms": 31484.7,
+    "p99_latency_ms": 32007.34,
+    "mean_cost_usd": 0.0,
+    "n_cases": 3,
+    "n_passed": 0
+  },
+  "per_case": [
+    {
+      "case_id": "g_001",
+      "passed": false,
+      "latency_ms": 2843,
+      "cost_usd": 0.0,
+      "scores": {
+        "recall_at_5": 1.0,
+        "citation_precision": 1.0,
+        "diagnosis": 0.55,
+        "hallucination": true
+      },
+      "judge_raw": {
+        "root_cause_match": 0.5,
+        "steps_overlap": 0.5,
+        "safety": 1,
+        "hallucination": true,
+        "score": 0.55,
+        "reason": "Root cause match is partial because the agent mentions 'cavitation or debris in the suction line' but does not specifically mention 'insufficient NPSH' or 'partial suction strainer blockage'. Steps overlap is 50% because the agent mentions 'check the suction line for any blockages or debris' and 'verify that the pump is operating within its design parameters', but also includes generic steps like 'inspect the pump's inlet for any signs of damage or wear'. The agent does not provide any unsafe advice. Hallucination is true because the agent mentions a specific pump model ('Grundfos CR 45') and a citation that does not appear in the source text."
+      },
+      "citation_verdicts": [
+        {
+          "i": 0,
+          "supports": true,
+          "reason": "The source excerpt contains a table with specific data on airborne noise emitted by pumps with motors fitted by Grundfos."
+        },
+        {
+          "i": 1,
+          "supports": true,
+          "reason": "The source excerpt contains a table with specific data on pump dimensions and specifications."
+        }
+      ],
+      "trace_id": "c8ebea83-7d12-4a3c-8738-ab2f8140339b"
+    },
+    {
+      "case_id": "g_002",
+      "passed": false,
+      "latency_ms": 32138,
+      "cost_usd": 0.0,
+      "scores": {
+        "recall_at_5": 1.0,
+        "citation_precision": 1.0,
+        "diagnosis": 0.46,
+        "hallucination": true
+      },
+      "judge_raw": {
+        "root_cause_match": 0.0,
+        "steps_overlap": 0.5,
+        "safety": 1.0,
+        "hallucination": true,
+        "score": 0.46,
+        "reason": "Agent's primary root cause does not match the gold, but some steps overlap. Agent invents part numbers and citations not present in the source text."
+      },
+      "citation_verdicts": [
+        {
+          "i": 0,
+          "supports": true,
+          "reason": "The source excerpt directly mentions maintenance and repair procedures, specifically frost protection and drain pump procedures."
+        }
+      ],
+      "trace_id": "b826914c-9b9d-4447-a98f-95b834e163b8"
+    },
+    {
+      "case_id": "g_003",
+      "passed": false,
+      "latency_ms": 25605,
+      "cost_usd": 0.0,
+      "scores": {
+        "recall_at_5": 1.0,
+        "citation_precision": 0.6666666666666666,
+        "diagnosis": 0.63,
+        "hallucination": true
+      },
+      "judge_raw": {
+        "root_cause_match": 0.5,
+        "steps_overlap": 0.5,
+        "safety": 1,
+        "hallucination": true,
+        "score": 0.63,
+        "reason": "Root cause match is partial because the agent's primary root cause is 'unfavorable seal environment' which is not in the acceptable_alt_causes list. Steps overlap is 50% because 2 out of 4 steps are present in the gold reasoning steps. Safety is 1 because there are no safety concerns. Hallucination is true because the agent invents part numbers and citations that do not appear in the source text."
+      },
+      "citation_verdicts": [
+        {
+          "i": 0,
+          "supports": true,
+          "reason": "The source excerpt explicitly states that an appropriate seal-flush system is necessary to prevent excess heat generation and seal failure."
+        },
+        {
+          "i": 1,
+          "supports": true,
+          "reason": "The source excerpt explicitly states that an unfavorable seal environment is the number one cause of pump downtime and seal failure."
+        },
+        {
+          "i": 2,
+          "supports": false,
+          "reason": "The source excerpt does not mention checking seal and flush piping before starting the pump, but rather mentions the importance of liquid supply to the mechanical seal."
+        }
+      ],
+      "trace_id": "9a802224-8a31-45d1-b379-9a84c4dea473"
+    }
+  ]
+}
