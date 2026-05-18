@@ -1,0 +1,186 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 255 255 255;
+  --surface: 255 255 255;
+  --surface2: 250 250 250;
+  --ink: 10 10 10;
+  --muted: 107 114 128;
+  --line: 229 231 235;
+  --line2: 243 244 246;
+  --brand: 37 99 235;
+  --brand-dark: 29 78 216;
+  --success: 22 163 74;
+  --warn: 217 119 6;
+  --danger: 220 38 38;
+  --shadow: 17 24 39;
+}
+
+.dark {
+  --bg: 10 10 10;
+  --surface: 23 23 23;
+  --surface2: 17 17 17;
+  --ink: 245 245 245;
+  --muted: 161 161 170;
+  --line: 38 38 38;
+  --line2: 30 30 30;
+  --brand: 59 130 246;
+  --brand-dark: 96 165 250;
+  --success: 34 197 94;
+  --warn: 245 158 11;
+  --danger: 248 113 113;
+  --shadow: 0 0 0;
+}
+
+html,
+body {
+  background: rgb(var(--bg));
+  color: rgb(var(--ink));
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "cv11", "ss01", "cv02";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::selection {
+  background: rgb(var(--brand) / 0.2);
+  color: rgb(var(--ink));
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--line));
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--muted) / 0.4);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Subtle dot grid background */
+.dot-grid {
+  background-image: radial-gradient(
+    circle,
+    rgb(var(--muted) / 0.18) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+.dark .dot-grid {
+  background-image: radial-gradient(
+    circle,
+    rgb(var(--muted) / 0.25) 1px,
+    transparent 1px
+  );
+}
+
+/* Hero gradient orb */
+.orb {
+  background: radial-gradient(
+    circle at center,
+    rgb(var(--brand) / 0.18) 0%,
+    rgb(var(--brand) / 0.04) 35%,
+    transparent 70%
+  );
+  filter: blur(40px);
+}
+.dark .orb {
+  background: radial-gradient(
+    circle at center,
+    rgb(var(--brand) / 0.28) 0%,
+    rgb(var(--brand) / 0.06) 35%,
+    transparent 70%
+  );
+}
+
+/* Card hover */
+.card-hover {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.card-hover:hover {
+  border-color: rgb(var(--brand) / 0.4);
+  box-shadow: 0 8px 24px rgb(var(--shadow) / 0.06);
+  transform: translateY(-1px);
+}
+
+/* Button shimmer */
+.btn-primary {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--brand)) 0%,
+    rgb(var(--brand-dark)) 100%
+  );
+  color: white;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgb(var(--brand) / 0.25);
+}
+
+/* Gradient divider */
+.divider-gradient {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--line)) 50%,
+    transparent 100%
+  );
+}
+
+/* Section reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Animated dot for live indicators */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(var(--success));
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--success) / 0.4);
+  animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
